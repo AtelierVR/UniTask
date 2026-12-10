@@ -11,9 +11,19 @@ using Cysharp.Threading.Tasks.Internal;
 using System.Text;
 using System.Text.RegularExpressions;
 
+#if UNITY_7000_0_OR_NEWER
+using TreeViewBase = UnityEditor.IMGUI.Controls.TreeView<int>;
+using TreeViewItemBase = UnityEditor.IMGUI.Controls.TreeViewItem<int>;
+using TreeViewStateBase = UnityEditor.IMGUI.Controls.TreeViewState<int>;
+#else
+using TreeViewBase = UnityEditor.IMGUI.Controls.TreeView;
+using TreeViewItemBase = UnityEditor.IMGUI.Controls.TreeViewItem;
+using TreeViewStateBase = UnityEditor.IMGUI.Controls.TreeViewState;
+#endif
+
 namespace Cysharp.Threading.Tasks.Editor
 {
-    public class UniTaskTrackerViewItem : TreeViewItem
+    public class UniTaskTrackerViewItem : TreeViewItemBase
     {
         static Regex removeHref = new Regex("<a href.+>(.+)</a>", RegexOptions.Compiled);
 
@@ -55,14 +65,14 @@ namespace Cysharp.Threading.Tasks.Editor
         }
     }
 
-    public class UniTaskTrackerTreeView : TreeView
+    public class UniTaskTrackerTreeView : TreeViewBase
     {
         const string sortedColumnIndexStateKey = "UniTaskTrackerTreeView_sortedColumnIndex";
 
-        public IReadOnlyList<TreeViewItem> CurrentBindingItems;
+        public IReadOnlyList<TreeViewItemBase> CurrentBindingItems;
 
         public UniTaskTrackerTreeView()
-            : this(new TreeViewState(), new MultiColumnHeader(new MultiColumnHeaderState(new[]
+            : this(new TreeViewStateBase(), new MultiColumnHeader(new MultiColumnHeaderState(new[]
             {
                 new MultiColumnHeaderState.Column() { headerContent = new GUIContent("TaskType"), width = 20},
                 new MultiColumnHeaderState.Column() { headerContent = new GUIContent("Elapsed"), width = 10},
@@ -72,7 +82,7 @@ namespace Cysharp.Threading.Tasks.Editor
         {
         }
 
-        UniTaskTrackerTreeView(TreeViewState state, MultiColumnHeader header)
+        UniTaskTrackerTreeView(TreeViewStateBase state, MultiColumnHeader header)
             : base(state, header)
         {
             rowHeight = 20;
@@ -121,15 +131,15 @@ namespace Cysharp.Threading.Tasks.Editor
                     throw new ArgumentOutOfRangeException(nameof(index), index, null);
             }
 
-            CurrentBindingItems = rootItem.children = orderedEnumerable.Cast<TreeViewItem>().ToList();
+            CurrentBindingItems = rootItem.children = orderedEnumerable.Cast<TreeViewItemBase>().ToList();
             BuildRows(rootItem);
         }
 
-        protected override TreeViewItem BuildRoot()
+        protected override TreeViewItemBase BuildRoot()
         {
-            var root = new TreeViewItem { depth = -1 };
+            var root = new TreeViewItemBase { depth = -1 };
 
-            var children = new List<TreeViewItem>();
+            var children = new List<TreeViewItemBase>();
 
             TaskTracker.ForEachActiveTask((trackingId, awaiterType, status, created, stackTrace) =>
             {
@@ -137,11 +147,11 @@ namespace Cysharp.Threading.Tasks.Editor
             });
 
             CurrentBindingItems = children;
-            root.children = CurrentBindingItems as List<TreeViewItem>;
+            root.children = CurrentBindingItems as List<TreeViewItemBase>;
             return root;
         }
 
-        protected override bool CanMultiSelect(TreeViewItem item)
+        protected override bool CanMultiSelect(TreeViewItemBase item)
         {
             return false;
         }
